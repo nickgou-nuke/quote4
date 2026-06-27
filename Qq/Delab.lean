@@ -1,6 +1,6 @@
 module
 
-import Lean.Data.Options
+public meta import Lean.Data.Options
 public import Qq.Macro
 public import Qq.Typ
 
@@ -74,7 +74,7 @@ meta def delabQuotedLevel : DelabM Syntax.Level := do
     StateT.run (s := { mayPostpone := false }) do
       unquoteLevelLCtx (addDefEqs := false)
       unquoteLevel e
-  delabLevel newE max_prec
+  return newE.quote max_prec
 
 @[delab app.Qq.Quoted]
 meta def delabQ : Delab := do

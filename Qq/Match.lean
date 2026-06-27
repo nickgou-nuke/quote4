@@ -257,10 +257,10 @@ scoped elab "_qq_match" pat:term " ← " e:term " | " alt:term " in " body:term 
   makeMatchCode q($inst2) inst oldPatVarDecls argLvlExpr argTyExpr synthed q($e') alt expectedType fun expectedType =>
     return Quoted.unsafeMk (← elabTerm body expectedType)
 
-scoped syntax "_qq_match" term " := " term " | " doSeqIndent : term
+scoped syntax "_qq_match" term " := " term " | " doSeq : term
 macro_rules
   | `(assert! (_qq_match $pat := $e | $alt); $x) =>
-    `(_qq_match $pat ← $e | (do $alt:doSeqIndent) in $x)
+    `(_qq_match $pat ← $e | (do $alt) in $x)
 
 partial def isIrrefutablePattern : Term → Bool
   | `(($stx)) => isIrrefutablePattern stx
@@ -427,7 +427,7 @@ macro_rules
     if !hasQMatch pat then Macro.throwUnsupported
     Macro.throwError "let-bindings with ~q(.) require an explicit alternative"
 
-  | `(doElem| let $pat:term := $rhs:term | $alt $(body?)?) => do
+  | `(doElem| let $pat:term := $rhs:term | $alt:doSeq) => do
     if !hasQMatch pat then Macro.throwUnsupported
     match pat with
       | `(~q($pat)) =>
@@ -437,17 +437,13 @@ macro_rules
         -- common `let ~q(..) := .. | alt` form.
         let (pat, lifts) ← floatExprAntiquot 0 pat #[]
         let t ← `(doSeqItem| assert! (_qq_match $pat := $rhs | $alt))
-        let mut items := (← liftsToDoItems lifts).push t
-        if let some body := body? then
-          items := items.push (← `(doSeqItem| do $body:doSeqIndent))
+        let items := (← liftsToDoItems lifts).push t
         `(doElem| do $items:doSeqItem*)
 
       | _ =>
-        let body ← match body? with
-          | some body => `(do $body:doSeqIndent)
-          | none => `(pure PUnit.unit)
+        let body ← `(pure PUnit.unit)
         let body ← buildPatternTerm rhs pat body
-        `(doElem| do comefrom __alt do $alt:doSeqIndent
+        `(doElem| do comefrom __alt do $alt:doSeq
                      ($body))
 
   | `(match $[$gen:generalizingParam]? $[$discrs:term],* with $[| $[$patss],* => $rhss]*) => do
