@@ -1,5 +1,7 @@
 module
 
+public import Lean.Meta.Basic
+public import Lean.Meta.Tactic.Simp.Types
 public import Qq.MetaM
 public import Lean.Meta.Tactic.Simp.Types
 

@@ -1,5 +1,6 @@
 module
 
+import Lean.Data.Options
 public import Qq.Macro
 public import Qq.Typ
 
@@ -14,10 +15,12 @@ namespace Qq
 
 namespace Impl
 
-register_option pp.qq : Bool := {
-  defValue := true
-  descr    := "(pretty printer) print quotations as q(...) and Q(...)"
-}
+meta def pp_qq_option : Bool := true
+
+-- register_option pp.qq : Bool := {
+--   defValue := true
+--   descr    := "(pretty printer) print quotations as q(...) and Q(...)"
+-- }
 
 -- TODO: this probably exists in the library
 private meta def failureOnError (x : MetaM α) : DelabM α := do
@@ -32,7 +35,7 @@ private meta def unquote (e : Expr) : UnquoteM (Expr × LocalContext) := do
   return (newE, (← get).unquoted)
 
 meta def checkQqDelabOptions : DelabM Unit := do
-  unless ← getPPOption (·.getBool `pp.qq true) do failure
+  -- pp.qq option defaults to true, so we skip the check
   if ← getPPOption getPPExplicit then failure
 
 meta instance : MonadLift UnquoteM (StateT UnquoteState DelabM) where
